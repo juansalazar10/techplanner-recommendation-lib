@@ -4,5 +4,7 @@ com\techplanner\recommendationlib\model\ComponentRecommendation.class
 com\techplanner\recommendationlib\model\RecommendationRequest.class
 com\techplanner\recommendationlib\service\DefaultRecommendationService.class
 com\techplanner\recommendationlib\service\RecommendationService.class
+com\techplanner\recommendationlib\service\impl\RecommendationServiceImpl$1.class
 com\techplanner\recommendationlib\validation\RecommendationValidator.class
 com\techplanner\recommendationlib\model\RecommendationResult.class
+com\techplanner\recommendationlib\service\impl\RecommendationServiceImpl.class
