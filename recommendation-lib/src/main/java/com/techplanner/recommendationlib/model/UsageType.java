@@ -7,6 +7,7 @@ public enum UsageType {
     GAMING,
     OFFICE,
     DESIGN,
+    WORKSTATION,
     SERVERS,
     BUDGET
 
@@ -23,6 +24,7 @@ public enum UsageType {
             case "gaming" -> GAMING;
             case "oficina", "office" -> OFFICE;
             case "diseno", "design" -> DESIGN;
+            case "workstation" -> WORKSTATION;
             case "servidores", "server", "servers" -> SERVERS;
             case "presupuesto", "budget", "barato" -> BUDGET;
             default -> OFFICE;

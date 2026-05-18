@@ -23,6 +23,7 @@ public class DefaultRecommendationService implements RecommendationService {
             case GAMING -> gaming(components);
             case OFFICE -> office(components);
             case DESIGN -> design(components);
+            case WORKSTATION -> workstation(components);
             case SERVERS -> servers(components);
             case BUDGET -> budgetBuild(components);
         }
@@ -70,6 +71,16 @@ public class DefaultRecommendationService implements RecommendationService {
         out.add(new ComponentRecommendation("RAM", "64GB DDR5", new BigDecimal("280"), null, "DDR5", 64, 18, null, null, null, null, null, null));
         out.add(new ComponentRecommendation("Storage", "2TB NVMe", new BigDecimal("220"), null, null, 2000, 8, null, null, "NVMe", null, null, null));
         out.add(new ComponentRecommendation("PSU", "1000W Gold", new BigDecimal("180"), null, null, null, null, 1000, null, null, null, null, null));
+        out.add(new ComponentRecommendation("OS", "Windows 11 Pro", new BigDecimal("140"), null, null, null, 0, null, null, null, null, null, null));
+    }
+
+    private void workstation(List<ComponentRecommendation> out) {
+        out.add(new ComponentRecommendation("Motherboard", "B760 Pro ATX", new BigDecimal("180"), null, null, null, 30, null, 192, null, List.of("LGA1700"), List.of("DDR5"), List.of("NVMe", "SATA")));
+        out.add(new ComponentRecommendation("CPU", "Intel Core i7 13700", new BigDecimal("360"), "LGA1700", null, null, 125, null, null, null, null, null, null));
+        out.add(new ComponentRecommendation("GPU", "NVIDIA RTX 4060", new BigDecimal("350"), null, null, null, 160, null, null, null, null, null, null));
+        out.add(new ComponentRecommendation("RAM", "32GB DDR5", new BigDecimal("140"), null, "DDR5", 32, 12, null, null, null, null, null, null));
+        out.add(new ComponentRecommendation("Storage", "1TB NVMe", new BigDecimal("90"), null, null, 1000, 5, null, null, "NVMe", null, null, null));
+        out.add(new ComponentRecommendation("PSU", "750W Gold", new BigDecimal("110"), null, null, null, null, 750, null, null, null, null, null));
         out.add(new ComponentRecommendation("OS", "Windows 11 Pro", new BigDecimal("140"), null, null, null, 0, null, null, null, null, null, null));
     }
 

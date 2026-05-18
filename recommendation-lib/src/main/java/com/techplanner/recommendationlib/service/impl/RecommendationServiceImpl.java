@@ -10,27 +10,17 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Implementación de RecommendationService que genera configuraciones
- * de componentes de PC según el tipo de uso.
- *
- * Esta clase puede ser utilizada como bean de Spring en aplicaciones que
- * requieran inyección de dependencias, agregando @Service si es necesario.
- */
 public class RecommendationServiceImpl implements RecommendationService {
 
     @Override
     public RecommendationResult recommend(RecommendationRequest request) {
-        // Convertir el tipo de uso a enum
+
         UsageType usageType = UsageType.from(request.usageType());
 
-        // Generar componentes según el tipo de uso
         List<ComponentRecommendation> components = generateComponents(usageType);
 
-        // Calcular precio total estimado
         BigDecimal totalPrice = calculateTotalPrice(components);
 
-        // Generar notas adicionales
         List<String> notes = generateNotes(usageType, request.budget(), totalPrice);
 
         return new RecommendationResult(usageType, components, totalPrice, notes);
@@ -39,17 +29,20 @@ public class RecommendationServiceImpl implements RecommendationService {
     private List<ComponentRecommendation> generateComponents(UsageType usageType) {
         return switch (usageType) {
             case GAMING -> generateGamingComponents();
-            case DESIGN -> generateDesignComponents();
-            case SERVERS -> generateServerComponents();
-            case BUDGET -> generateBudgetComponents();
             case OFFICE -> generateOfficeComponents();
+                        case DESIGN -> generateDesignComponents();
+                        case WORKSTATION -> generateWorkstationComponents();
+                        case SERVERS -> generateServerComponents();
+                        case BUDGET -> generateBudgetComponents();
         };
     }
 
+    // =========================
+    // GAMING
+    // =========================
     private List<ComponentRecommendation> generateGamingComponents() {
         List<ComponentRecommendation> components = new ArrayList<>();
 
-        // CPU - High end (Ryzen 7 7700X or i7-13700K)
         components.add(new ComponentRecommendation(
                 "CPU",
                 "AMD Ryzen 7 7700X",
@@ -66,10 +59,9 @@ public class RecommendationServiceImpl implements RecommendationService {
                 null
         ));
 
-        // GPU - Powerful dedicated (RTX 4070)
         components.add(new ComponentRecommendation(
                 "GPU",
-                "NVIDIA GeForce RTX 4070",
+                "NVIDIA RTX 4070",
                 new BigDecimal("599.99"),
                 null,
                 null,
@@ -83,11 +75,10 @@ public class RecommendationServiceImpl implements RecommendationService {
                 null
         ));
 
-        // RAM - 32GB DDR5
         components.add(new ComponentRecommendation(
                 "RAM",
-                "Corsair Vengeance DDR5 32GB (2x16GB) 5600MHz",
-                new BigDecimal("199.99"),
+                "32GB DDR5",
+                new BigDecimal("160.00"),
                 null,
                 "DDR5",
                 32,
@@ -96,32 +87,30 @@ public class RecommendationServiceImpl implements RecommendationService {
                 128,
                 null,
                 null,
-                List.of("DDR5", "DDR4"),
+                List.of("DDR5"),
                 null
         ));
 
-        // Storage - 1TB NVMe
         components.add(new ComponentRecommendation(
                 "Storage",
-                "Samsung 990 Pro 1TB NVMe SSD",
-                new BigDecimal("149.99"),
+                "1TB NVMe",
+                new BigDecimal("90.00"),
                 null,
                 null,
-                1024,
+                1000,
                 null,
                 null,
                 null,
-                "NVMe M.2",
+                "NVMe",
                 null,
                 null,
-                List.of("NVMe M.2", "SATA")
+                List.of("NVMe")
         ));
 
-        // PSU - 750W
         components.add(new ComponentRecommendation(
                 "PSU",
-                "Seasonic Focus Plus 750W Gold",
-                new BigDecimal("129.99"),
+                "750W Gold",
+                new BigDecimal("110.00"),
                 null,
                 null,
                 null,
@@ -137,31 +126,32 @@ public class RecommendationServiceImpl implements RecommendationService {
         return components;
     }
 
+    // =========================
+    // OFFICE (BÁSICO)
+    // =========================
     private List<ComponentRecommendation> generateOfficeComponents() {
         List<ComponentRecommendation> components = new ArrayList<>();
 
-        // CPU - Budget/Mid range (Ryzen 3 or i3)
         components.add(new ComponentRecommendation(
                 "CPU",
-                "AMD Ryzen 5 5500",
-                new BigDecimal("119.99"),
-                "AM4",
+                "Intel i3 13100",
+                new BigDecimal("120.00"),
+                "LGA1700",
                 null,
                 null,
-                65,
+                60,
                 null,
                 null,
                 null,
-                List.of("AM4", "AM5"),
+                List.of("LGA1700"),
                 null,
                 null
         ));
 
-        // GPU - Integrated
         components.add(new ComponentRecommendation(
                 "GPU",
-                "Integrated (Radeon Vega 7)",
-                new BigDecimal("0.00"),
+                "Integrated",
+                BigDecimal.ZERO,
                 null,
                 null,
                 null,
@@ -174,11 +164,10 @@ public class RecommendationServiceImpl implements RecommendationService {
                 null
         ));
 
-        // RAM - 16GB DDR4
         components.add(new ComponentRecommendation(
                 "RAM",
-                "Kingston Fury Beast 16GB (2x8GB) DDR4 3200MHz",
-                new BigDecimal("59.99"),
+                "16GB DDR4",
+                new BigDecimal("50.00"),
                 null,
                 "DDR4",
                 16,
@@ -187,15 +176,14 @@ public class RecommendationServiceImpl implements RecommendationService {
                 64,
                 null,
                 null,
-                List.of("DDR4", "DDR3"),
+                List.of("DDR4"),
                 null
         ));
 
-        // Storage - 512GB SSD
         components.add(new ComponentRecommendation(
                 "Storage",
-                "Samsung 870 QVO 512GB SATA SSD",
-                new BigDecimal("49.99"),
+                "512GB SSD",
+                new BigDecimal("40.00"),
                 null,
                 null,
                 512,
@@ -205,14 +193,13 @@ public class RecommendationServiceImpl implements RecommendationService {
                 "SATA",
                 null,
                 null,
-                List.of("SATA", "NVMe M.2")
+                List.of("SATA")
         ));
 
-        // PSU - 450W
         components.add(new ComponentRecommendation(
                 "PSU",
-                "Corsair CV 450W",
-                new BigDecimal("49.99"),
+                "450W Bronze",
+                new BigDecimal("60.00"),
                 null,
                 null,
                 null,
@@ -228,14 +215,16 @@ public class RecommendationServiceImpl implements RecommendationService {
         return components;
     }
 
-    private List<ComponentRecommendation> generateDesignComponents() {
+    // =========================
+    // WORKSTATION (MEJOR QUE OFFICE)
+    // =========================
+    private List<ComponentRecommendation> generateWorkstationComponents() {
         List<ComponentRecommendation> components = new ArrayList<>();
 
-        // CPU - High end (i7 or Ryzen 7)
         components.add(new ComponentRecommendation(
                 "CPU",
-                "Intel Core i7-13700K",
-                new BigDecimal("429.99"),
+                "Intel i7 13700",
+                new BigDecimal("320.00"),
                 "LGA1700",
                 null,
                 null,
@@ -243,20 +232,19 @@ public class RecommendationServiceImpl implements RecommendationService {
                 null,
                 null,
                 null,
-                List.of("LGA1700", "LGA1200"),
+                List.of("LGA1700"),
                 null,
                 null
         ));
 
-        // GPU - Mid to High dedicated (RTX 4060 Ti or RTX 3070)
         components.add(new ComponentRecommendation(
                 "GPU",
-                "NVIDIA GeForce RTX 4070 Super",
-                new BigDecimal("749.99"),
+                "RTX 4060",
+                new BigDecimal("350.00"),
                 null,
                 null,
                 null,
-                220,
+                160,
                 null,
                 null,
                 null,
@@ -265,50 +253,47 @@ public class RecommendationServiceImpl implements RecommendationService {
                 null
         ));
 
-        // RAM - 32GB or 48GB DDR5
         components.add(new ComponentRecommendation(
                 "RAM",
-                "Corsair Vengeance DDR5 32GB (2x16GB) 5600MHz",
-                new BigDecimal("199.99"),
+                "32GB DDR4",
+                new BigDecimal("90.00"),
                 null,
-                "DDR5",
+                "DDR4",
                 32,
                 null,
                 null,
                 128,
                 null,
                 null,
-                List.of("DDR5", "DDR4"),
+                List.of("DDR4"),
                 null
         ));
 
-        // Storage - 1TB NVMe
         components.add(new ComponentRecommendation(
                 "Storage",
-                "WD Black SN850X 1TB NVMe SSD",
-                new BigDecimal("119.99"),
+                "1TB NVMe",
+                new BigDecimal("90.00"),
                 null,
                 null,
-                1024,
+                1000,
                 null,
                 null,
                 null,
-                "NVMe M.2",
+                "NVMe",
                 null,
                 null,
-                List.of("NVMe M.2", "SATA")
+                List.of("NVMe")
         ));
 
-        // PSU - 650W+
         components.add(new ComponentRecommendation(
                 "PSU",
-                "Seasonic Focus Plus 750W Gold",
-                new BigDecimal("129.99"),
+                "650W Gold",
+                new BigDecimal("90.00"),
                 null,
                 null,
                 null,
                 null,
-                750,
+                650,
                 null,
                 null,
                 null,
@@ -319,31 +304,29 @@ public class RecommendationServiceImpl implements RecommendationService {
         return components;
     }
 
-    private List<ComponentRecommendation> generateServerComponents() {
+    private List<ComponentRecommendation> generateDesignComponents() {
         List<ComponentRecommendation> components = new ArrayList<>();
 
-        // CPU - Server class (Xeon or EPYC)
         components.add(new ComponentRecommendation(
                 "CPU",
-                "Intel Xeon W5-2455X",
-                new BigDecimal("1299.99"),
-                "LGA4677",
+                "Intel i9 13900K",
+                new BigDecimal("560.00"),
+                "LGA1700",
                 null,
                 null,
-                210,
+                125,
                 null,
                 null,
                 null,
-                List.of("LGA4677", "FCLGA4094"),
+                List.of("LGA1700"),
                 null,
                 null
         ));
 
-        // GPU - Optional server GPU (Tesla or RTX)
         components.add(new ComponentRecommendation(
                 "GPU",
-                "NVIDIA L40S",
-                new BigDecimal("7299.99"),
+                "NVIDIA RTX 4080",
+                new BigDecimal("1200.00"),
                 null,
                 null,
                 null,
@@ -356,45 +339,42 @@ public class RecommendationServiceImpl implements RecommendationService {
                 null
         ));
 
-        // RAM - 64GB+ ECC
         components.add(new ComponentRecommendation(
                 "RAM",
-                "SK Hynix HMA84GR7MFR4N-TF ECC 32GB DDR4",
-                new BigDecimal("349.99"),
+                "64GB DDR5",
+                new BigDecimal("280.00"),
                 null,
-                "DDR4-ECC",
-                32,
-                null,
-                null,
-                2048,
+                "DDR5",
+                64,
                 null,
                 null,
-                List.of("DDR4-ECC", "DDR5-ECC"),
+                192,
+                null,
+                null,
+                List.of("DDR5"),
                 null
         ));
 
-        // Storage - 2TB NVMe or SSD
         components.add(new ComponentRecommendation(
                 "Storage",
-                "Samsung PM1735 3.2TB NVMe SSD",
-                new BigDecimal("1799.99"),
+                "2TB NVMe",
+                new BigDecimal("220.00"),
                 null,
                 null,
-                3200,
+                2000,
                 null,
                 null,
                 null,
-                "NVMe U.2",
+                "NVMe",
                 null,
                 null,
-                List.of("NVMe U.2", "SAS SSD")
+                List.of("NVMe")
         ));
 
-        // PSU - 1000W+ Redundant
         components.add(new ComponentRecommendation(
                 "PSU",
-                "Seasonic X1000 1000W Titanium (Redundant)",
-                new BigDecimal("299.99"),
+                "1000W Gold",
+                new BigDecimal("180.00"),
                 null,
                 null,
                 null,
@@ -410,31 +390,29 @@ public class RecommendationServiceImpl implements RecommendationService {
         return components;
     }
 
-    private List<ComponentRecommendation> generateBudgetComponents() {
+    private List<ComponentRecommendation> generateServerComponents() {
         List<ComponentRecommendation> components = new ArrayList<>();
 
-        // CPU - Entry level (Pentium or Ryzen 3)
         components.add(new ComponentRecommendation(
                 "CPU",
-                "AMD Ryzen 3 3100",
-                new BigDecimal("89.99"),
-                "AM4",
+                "AMD EPYC",
+                new BigDecimal("2000.00"),
+                "SP5",
                 null,
                 null,
-                65,
+                280,
                 null,
                 null,
                 null,
-                List.of("AM4"),
+                List.of("SP5"),
                 null,
                 null
         ));
 
-        // GPU - Integrated or Entry level
         components.add(new ComponentRecommendation(
                 "GPU",
-                "Integrated (Radeon Vega 3)",
-                new BigDecimal("0.00"),
+                "None / Optional",
+                BigDecimal.ZERO,
                 null,
                 null,
                 null,
@@ -447,28 +425,112 @@ public class RecommendationServiceImpl implements RecommendationService {
                 null
         ));
 
-        // RAM - 8GB DDR4
         components.add(new ComponentRecommendation(
                 "RAM",
-                "Kingston Fury Beast 8GB DDR4 3200MHz",
-                new BigDecimal("29.99"),
+                "128GB ECC",
+                new BigDecimal("800.00"),
+                null,
+                "DDR5 ECC",
+                128,
+                null,
+                null,
+                1024,
+                null,
+                null,
+                List.of("DDR5 ECC"),
+                null
+        ));
+
+        components.add(new ComponentRecommendation(
+                "Storage",
+                "4TB SATA RAID",
+                new BigDecimal("400.00"),
+                null,
+                null,
+                4000,
+                null,
+                null,
+                null,
+                "SATA",
+                null,
+                null,
+                List.of("SATA", "NVMe")
+        ));
+
+        components.add(new ComponentRecommendation(
+                "PSU",
+                "1200W Platinum",
+                new BigDecimal("250.00"),
+                null,
+                null,
+                null,
+                null,
+                1200,
+                null,
+                null,
+                null,
+                null,
+                null
+        ));
+
+        return components;
+    }
+
+    private List<ComponentRecommendation> generateBudgetComponents() {
+        List<ComponentRecommendation> components = new ArrayList<>();
+
+        components.add(new ComponentRecommendation(
+                "CPU",
+                "Intel Pentium Gold",
+                new BigDecimal("70.00"),
+                "LGA1700",
+                null,
+                null,
+                46,
+                null,
+                null,
+                null,
+                List.of("LGA1700"),
+                null,
+                null
+        ));
+
+        components.add(new ComponentRecommendation(
+                "GPU",
+                "Integrated",
+                BigDecimal.ZERO,
+                null,
+                null,
+                null,
+                0,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+        ));
+
+        components.add(new ComponentRecommendation(
+                "RAM",
+                "8GB DDR4",
+                new BigDecimal("25.00"),
                 null,
                 "DDR4",
                 8,
                 null,
                 null,
-                32,
+                64,
                 null,
                 null,
-                List.of("DDR4", "DDR3"),
+                List.of("DDR4"),
                 null
         ));
 
-        // Storage - 256GB SSD
         components.add(new ComponentRecommendation(
                 "Storage",
-                "Kingston A400 256GB SATA SSD",
-                new BigDecimal("19.99"),
+                "256GB SSD",
+                new BigDecimal("25.00"),
                 null,
                 null,
                 256,
@@ -481,16 +543,15 @@ public class RecommendationServiceImpl implements RecommendationService {
                 List.of("SATA")
         ));
 
-        // PSU - 300W
         components.add(new ComponentRecommendation(
                 "PSU",
-                "Seasonic S12II 520W Bronze",
-                new BigDecimal("39.99"),
+                "400W Bronze",
+                new BigDecimal("50.00"),
                 null,
                 null,
                 null,
                 null,
-                520,
+                400,
                 null,
                 null,
                 null,
@@ -501,6 +562,9 @@ public class RecommendationServiceImpl implements RecommendationService {
         return components;
     }
 
+    // =========================
+    // TOTAL
+    // =========================
     private BigDecimal calculateTotalPrice(List<ComponentRecommendation> components) {
         return components.stream()
                 .map(ComponentRecommendation::price)
@@ -510,44 +574,19 @@ public class RecommendationServiceImpl implements RecommendationService {
     private List<String> generateNotes(UsageType usageType, BigDecimal budget, BigDecimal totalPrice) {
         List<String> notes = new ArrayList<>();
 
-        notes.add("Configuración recomendada para " + usageType.name().toLowerCase());
+        notes.add("Configuración para: " + usageType.name());
 
         if (budget != null && totalPrice.compareTo(budget) > 0) {
-            notes.add("⚠️ El precio total estimado (" + totalPrice + ") supera el presupuesto (" + budget + ")");
-            notes.add("Considere ajustar algunos componentes o esperar ofertas");
+            notes.add("⚠️ Excede presupuesto");
         }
 
         switch (usageType) {
-            case GAMING:
-                notes.add("✓ GPU potente para máximo rendimiento en gaming");
-                notes.add("✓ CPU de alta gama para no crear cuello de botella");
-                notes.add("✓ 32GB DDR5 para mejor rendimiento en juegos modernos");
-                notes.add("Recomendado: Monitor 1440p 144Hz+ para aprovechar rendimiento");
-                break;
-            case OFFICE:
-                notes.add("✓ Configuración económica para tareas de oficina");
-                notes.add("✓ GPU integrada suficiente para productividad");
-                notes.add("✓ 16GB de RAM más que suficiente para multitarea");
-                notes.add("Ideal para: navegación, documentos, videoconferencias");
-                break;
-            case DESIGN:
-                notes.add("✓ GPU dedicada para aceleración en software de diseño");
-                notes.add("✓ CPU potente para renderizado rápido");
-                notes.add("✓ 32GB de RAM para manejar proyectos grandes");
-                notes.add("Recomendado: Monitor 4K con amplio espacio de color");
-                break;
-            case SERVERS:
-                notes.add("✓ Componentes servidores con ECC y redundancia");
-                notes.add("✓ GPU L40S para AI/ML workloads");
-                notes.add("✓ Máximo uptime y confiabilidad");
-                notes.add("Nota: Requiere certificación y soporte empresarial");
-                break;
-            case BUDGET:
-                notes.add("✓ Presupuesto ultra bajo para necesidades básicas");
-                notes.add("✓ Ideal para estudiantes o usuarios con presupuesto limitado");
-                notes.add("✓ Suficiente para navegación y tareas básicas");
-                notes.add("Limitaciones: No recomendado para gaming o diseño profesional");
-                break;
+            case GAMING -> notes.add("Alto rendimiento gaming");
+            case OFFICE -> notes.add("Uso básico oficina");
+            case DESIGN -> notes.add("Diseño profesional");
+                        case WORKSTATION -> notes.add("Productividad avanzada y multitarea");
+            case SERVERS -> notes.add("Servidor / enterprise");
+            case BUDGET -> notes.add("Económico");
         }
 
         return notes;
